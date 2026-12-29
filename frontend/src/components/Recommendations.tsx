@@ -57,7 +57,7 @@ export function Recommendations({
 }): ReactNode {
   return (
     <Panel
-      title="Films like this"
+      title="Similar movies"
       id="recommendations"
       action={
         <div
@@ -134,7 +134,7 @@ function Results({
             >
               <RankBadge rank={movie.rank ?? index + 1} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-ink">
+                <span className="block truncate text-lg font-semibold text-ink">
                   {movie.title ?? 'Untitled'}
                 </span>
                 <span className="mt-0.5 block font-mono text-xs text-ink-faint">

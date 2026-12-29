@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Starters } from './components/Starters'
+import { FALLBACK_TMDB_NOTICE } from './hooks/useAbout'
+import { useCallback, useRef, useEffect, useState, type ReactNode } from 'react'
 
 import { AboutPanel, StatusPill } from './components/AboutPanel'
 import { MovieDetails } from './components/MovieDetails'
@@ -79,82 +81,66 @@ export function App(): ReactNode {
   }
   const status = readinessLabel[readiness]
 
+  const dialog = useRef<HTMLDialogElement>(null)
+  const browsing = selectedMovieId !== null
+  const reset = () => {
+    onReset()
+    setQuery('')
+    document.getElementById('movie-search')?.focus()
+  }
+
   return (
-    <div className="min-h-dvh bg-base text-ink">
-      {/*
-       * Skip link. The two-column layout puts a long results list before the
-       * results panel in the DOM, so a keyboard user would otherwise tab through
-       * every result on each page to reach the recommendations they just asked
-       * for. This is the standard remedy and it is the first focusable element.
-       */}
-      <a
-        href="#main"
-        className="sr-only sr-only-focusable absolute left-3 top-3 z-50 rounded bg-accent px-3 py-2 text-sm font-semibold text-accent-ink"
-      >
+    <div className={browsing ? 'movie-app browsing' : 'movie-app landing'}>
+      <a href="#main" className="sr-only sr-only-focusable absolute z-50 bg-white">
         Skip to main content
       </a>
-
-      <header className="border-b border-line bg-surface/60">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight text-ink">
-              MovieMind
-            </h1>
-            <p className="text-xs text-ink-faint">
-              Films that read alike, found by text similarity.
-            </p>
-          </div>
-          <StatusPill label={status.label} tone={status.tone} />
-        </div>
+      <header className="flex items-center justify-between border-b border-line px-[6%] py-5">
+        <h1>
+          <button className="flex items-center gap-2 text-xl font-extrabold tracking-tighter sm:text-[25px]" onClick={reset}>
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="#f45c19" aria-hidden="true">
+              <path d="M3 14h30v14q0 5-5 5H8q-5 0-5-5Z"/>
+              <path d="M2 12 1 8q-.4-2 2-2.5L28 1q2-.4 2.5 2l.7 3.6Z"/>
+              <path fill="white" d="M14 18v11l10-5.5ZM6 5l4-1 5 6-4 1zm12-2 4-1 5 6-4 1z"/>
+            </svg>
+            MovieMind
+          </button>
+        </h1>
+        <button className="flex items-center gap-2 text-sm font-medium hover:text-accent" onClick={() => dialog.current?.showModal()}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v2"/>
+          </svg>
+          How it works
+        </button>
       </header>
-
-      <main
-        id="main"
-        className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-      >
-        {/*
-         * Source order is search, then details, then results - the order the
-         * task is performed in. On a wide screen CSS places search and details in
-         * the left column and results in the right, which is a visual
-         * rearrangement only; the tab order still follows what the user is
-         * doing, and neither column needs scrolling independently.
-         */}
-        <div className="flex flex-col gap-4">
-          <section
-            aria-label="Search"
-            className="rounded-xl border border-line bg-surface p-4"
-          >
-            <SearchPanel
-              query={query}
-              onQueryChange={setQuery}
-              state={searchState}
-              selectedId={selectedMovieId}
-              onSelect={onSelectFromSearch}
-              onReset={onReset}
-            />
-          </section>
-
-          <MovieDetails state={detailsState} />
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <Recommendations
-            state={recommendationState}
-            k={k}
-            onKChange={setK}
-            onSelectRecommendation={onSelectRecommendation}
-            hasQuery={selectedMovieId !== null}
-          />
-          <AboutPanel about={about} />
+      <main id="main" className="mx-auto w-[88%] max-w-[1100px] flex-1">
+        <section aria-label="Search" className="movie-search">
+          {!browsing && (
+            <>
+              <h2>Find your next <span>favorite.</span></h2>
+              <p>Search for a movie you love to discover similar films.</p>
+            </>
+          )}
+          <SearchPanel query={query} onQueryChange={setQuery} state={searchState}
+            selectedId={selectedMovieId} onSelect={onSelectFromSearch} onReset={onReset} />
+        </section>
+        {!browsing && <Starters onPick={setSelectedMovieId} />}
+        <div className="workspace">
+          <div>
+            {browsing && <button className="mb-5 text-sm font-bold text-accent" onClick={reset}>Back to search</button>}
+            <MovieDetails state={detailsState} />
+          </div>
+          <Recommendations state={recommendationState} k={k} onKChange={setK}
+            onSelectRecommendation={onSelectRecommendation} hasQuery={browsing} />
         </div>
       </main>
-
-      <footer className="mx-auto max-w-6xl px-4 pb-8 text-[11px] text-ink-faint sm:px-6">
-        <p>
-          Results are computed from indexed text, not from ratings or popularity.
-          A similarity score is not a quality judgement.
-        </p>
+      <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-line px-[6%] py-6 text-[13px] text-ink-muted">
+        <StatusPill label={status.label} tone={status.tone} />
+        <p data-testid="tmdb-notice">{about.meta?.attribution.notice ?? FALLBACK_TMDB_NOTICE}</p>
       </footer>
+      <dialog ref={dialog} aria-label="How it works" className="m-auto w-[min(94vw,480px)] rounded-xl bg-white text-ink backdrop:bg-black/30">
+        <button aria-label="Close" className="absolute top-2 right-4 text-xl" onClick={() => dialog.current?.close()}>×</button>
+        <AboutPanel about={about} />
+      </dialog>
     </div>
   )
 }
