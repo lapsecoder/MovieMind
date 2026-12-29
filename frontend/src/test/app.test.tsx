@@ -812,3 +812,30 @@ describe('keyboard access', () => {
     )
   })
 })
+
+describe('poster shortcuts', () => {
+  it('changes the six suggestions without duplicating movies', async () => {
+    mockApi(baseRoutes())
+    const user = userEvent.setup()
+    render(<App />)
+    const rail = screen.getByRole('region', { name: 'Starter movies' })
+    const titles = () => within(rail).getAllByRole('button').slice(1).map(b => b.textContent)
+    const before = titles()
+    expect(before).toHaveLength(6)
+    await user.click(within(rail).getByRole('button', { name: 'Shuffle' }))
+    expect(new Set(titles()).size).toBe(6)
+    expect(titles()).not.toEqual(before)
+  })
+
+  it('opens a starter through the normal film and recommendation flow and resets', async () => {
+    mockApi(flowRoutes({ '/movies/27205': detailsFor({ ...details, title: 'Inception' }) }))
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /Inception 2010/ }))
+    expect(await screen.findByTestId('details-panel')).toHaveTextContent('Inception')
+    expect(await screen.findByTestId('recommendations-list')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back to search' }))
+    expect(screen.getByLabelText('Find a film')).toHaveFocus()
+    expect(screen.getByRole('region', { name: 'Starter movies' })).toBeInTheDocument()
+  })
+})

@@ -94,18 +94,18 @@ export function SearchPanel({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="search-box">
       <div>
         <label
           htmlFor="movie-search"
-          className="block text-sm font-medium text-ink"
+          className="sr-only"
         >
           Find a film
         </label>
-        <p id="movie-search-hint" className="mt-0.5 text-xs text-ink-faint">
+        <p id="movie-search-hint" className="sr-only">
           Search by title. Then pick one to see films like it.
         </p>
-        <div className="relative mt-2">
+        <div className="search-bar">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
@@ -134,14 +134,18 @@ export function SearchPanel({
             autoComplete="off"
             spellCheck={false}
             value={query}
-            placeholder="e.g. Shawshank"
+            placeholder="Search by movie title"
             onChange={(event) => onQueryChange(event.target.value)}
             onKeyDown={onInputKeyDown}
             className="w-full rounded-lg border border-line bg-surface-raised py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-faint focus:border-line-strong focus:outline-none"
           />
+          <button type="button" onClick={() => {
+            if (results.length) focusOption(0)
+            else inputRef.current?.focus()
+          }}>Search</button>
         </div>
       </div>
-
+      <div className="search-popover" hidden={!query.trim()}>
       <SearchStatusLine state={state} query={query} />
 
       {state.status === 'loading' ? <SearchResultsSkeleton /> : null}
@@ -177,7 +181,7 @@ export function SearchPanel({
                 type="button"
                 role="option"
                 aria-selected={hit.movie_id === selectedId}
-                onClick={() => onSelect(hit)}
+                onClick={(event) => { onSelect(hit); event.currentTarget.blur() }}
                 onKeyDown={(event) => onOptionKeyDown(event, index)}
                 className={cx(
                   'w-full rounded-lg border px-3 py-2.5 text-left transition-colors',
@@ -228,6 +232,7 @@ export function SearchPanel({
           ))}
         </ul>
       ) : null}
+      </div>
     </div>
   )
 }

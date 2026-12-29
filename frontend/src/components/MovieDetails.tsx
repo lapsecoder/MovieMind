@@ -1,3 +1,4 @@
+import { Poster } from './Starters'
 import type { ReactNode } from 'react'
 
 import type { DetailsState } from '../hooks/useMovieDetails'
@@ -64,6 +65,7 @@ export function MovieDetails({ state }: { state: DetailsState }): ReactNode {
   return (
     <Panel title="Selected film" id="details">
       <article data-testid="details-panel">
+        <Poster id={movie.movie_id} />
         <header>
           <h3 className="text-lg font-semibold leading-tight text-ink">
             {movie.title ?? 'Untitled'}

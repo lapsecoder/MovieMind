@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { FALLBACK_TMDB_NOTICE, type AboutData } from '../hooks/useAbout'
+import type { AboutData } from '../hooks/useAbout'
 import { cx } from '../lib/format'
 
 /**
@@ -19,7 +19,7 @@ import { cx } from '../lib/format'
  */
 export function AboutPanel({ about }: { about: AboutData }): ReactNode {
   const { meta, usedFallback } = about
-  const notice = meta?.attribution.notice ?? FALLBACK_TMDB_NOTICE
+
 
   return (
     <section
@@ -30,7 +30,7 @@ export function AboutPanel({ about }: { about: AboutData }): ReactNode {
         id="about-heading"
         className="border-b border-line px-4 py-3 text-sm font-semibold text-ink"
       >
-        About this tool
+        How it works
       </h2>
       <div className="space-y-4 p-4 text-xs text-ink-muted">
         <p>
@@ -44,9 +44,6 @@ export function AboutPanel({ about }: { about: AboutData }): ReactNode {
          * required attribution rather than as branding.
          */}
         <div className="space-y-2 border-t border-line pt-3">
-          <p data-testid="tmdb-notice" className="text-ink-muted">
-            {notice}
-          </p>
           {meta ? (
             <p className="text-ink-faint">
               {meta.attribution.source} · {meta.attribution.license}

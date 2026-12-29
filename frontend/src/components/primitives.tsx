@@ -244,7 +244,7 @@ export function ScoreReadout({
 }): ReactNode {
   const atThreshold = sharedTerms <= minSharedTerms
   return (
-    <div className="flex items-center gap-2 text-xs">
+    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
       <span
         className="font-mono text-ink-muted"
         title="Cosine similarity between TF-IDF vectors. Not a percentage, and not a quality grade."
